@@ -43,6 +43,10 @@ struct SettingsView: View {
         .onAppear {
             if !loaded { draft = settings.values; loaded = true }
         }
+        .onChange(of: settings.values) { _, newValue in
+            draft = newValue
+            loaded = true
+        }
         .alert(settings.t("Check these settings"), isPresented: Binding(get: { problem != nil }, set: { if !$0 { problem = nil } })) {
             Button(settings.t("OK"), role: .cancel) { problem = nil }
         } message: { Text(problem ?? "") }
@@ -54,7 +58,7 @@ struct SettingsView: View {
             Button(settings.t("Reset all settings"), role: .destructive, action: onResetAll)
             Button(settings.t("Cancel"), role: .cancel) { }
         } message: {
-            Text(settings.t("This restores the default scale, coefficients and language. Saved history is cleared too."))
+            Text(settings.t("This restores the default scale, coefficients and language. Saved history is cleared too, and the setup starts again."))
         }
     }
 

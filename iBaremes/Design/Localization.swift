@@ -253,7 +253,7 @@ enum Localization {
         "Everything is stored on this device. There is no account and no server.": Translation(fr: "Tout reste sur cet appareil. Aucun compte, aucun serveur.", de: "Alles bleibt auf diesem Gerät. Kein Konto, kein Server.", gsw: "Alles blibt uf däm Grät. Kei Konto, kei Server."),
         "Check these settings": Translation(fr: "Vérifie ces réglages", de: "Einstellungen prüfen", gsw: "Iistellige prüefe"),
         "Reset every setting?": Translation(fr: "Tout réinitialiser ?", de: "Alle Einstellungen zurücksetzen?", gsw: "Alli Iistellige zruggsetze?"),
-        "This restores the default scale, coefficients and language. Saved history is cleared too.": Translation(fr: "L'échelle, les coefficients et la langue par défaut seront rétablis. L'historique sera effacé.", de: "Standardskala, Gewichtungen und Sprache werden zurückgesetzt. Der Verlauf wird ebenfalls geleert.", gsw: "Standardskala, Gwichtige und Sprach wärded zruggsetzt. De Verlauf wird au gläärt."),
+        "This restores the default scale, coefficients and language. Saved history is cleared too, and the setup starts again.": Translation(fr: "L'échelle, les coefficients et la langue par défaut seront rétablis. L'historique sera effacé et la configuration recommencera.", de: "Standardskala, Gewichtungen und Sprache werden zurückgesetzt. Der Verlauf wird geleert, die Einrichtung startet neu.", gsw: "Standardskala, Gwichtige und Sprach wärded zruggsetzt. De Verlauf wird gläärt und d Iirichtig fangt wieder a."),
         "Clear all saved calculations?": Translation(fr: "Effacer tous les calculs enregistrés ?", de: "Alle gespeicherten Berechnungen löschen?", gsw: "Alli gspicherte Berächnige lösche?"),
 
         // Onboarding

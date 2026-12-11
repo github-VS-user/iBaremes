@@ -55,6 +55,7 @@ struct ContentView: View {
     @State private var restoreID = UUID()
     @State private var startupProblem: String?
     @AppStorage("iBaremes.completedSetup") private var completedSetup = false
+    @State private var reveal: CGFloat = 1
     @Environment(\.horizontalSizeClass) private var horizontalSizeClass
 
     var body: some View {
@@ -66,21 +67,31 @@ struct ContentView: View {
                     splitLayout
                 }
             }
-            .opacity(completedSetup ? 1 : 0)
-            .scaleEffect(completedSetup ? 1 : 1.035)
-            .blur(radius: completedSetup ? 0 : 10)
+            .modifier(AssemblyReveal(progress: completedSetup ? reveal : 0))
             .allowsHitTesting(completedSetup)
+
+            if completedSetup && reveal < 1 {
+                GeometryReader { proxy in
+                    Rectangle()
+                        .fill(Brand.accent)
+                        .frame(height: 1.5)
+                        .offset(y: max(proxy.size.height * reveal - 1.5, 0))
+                }
+                .opacity(reveal > 0.02 ? 0.55 : 0)
+                .allowsHitTesting(false)
+                .ignoresSafeArea()
+                .zIndex(0.5)
+            }
 
             if !completedSetup {
                 OnboardingView(settings: settings, onFinish: finishOnboarding)
                     .transition(.asymmetric(
                         insertion: .opacity,
-                        removal: .opacity.combined(with: .scale(scale: 1.08))
+                        removal: .opacity.combined(with: .scale(scale: 1.04))
                     ))
                     .zIndex(1)
             }
         }
-        .animation(.easeInOut(duration: 0.55), value: completedSetup)
         .preferredColorScheme(settings.values.theme.colorScheme)
         .environment(\.locale, settings.locale)
         .environment(\.isWideLayout, horizontalSizeClass == .regular)
@@ -98,8 +109,16 @@ struct ContentView: View {
 
     private func finishOnboarding() {
         UINotificationFeedbackGenerator().notificationOccurred(.success)
-        withAnimation(.easeInOut(duration: 0.55)) {
+        reveal = 0
+        withAnimation(.easeIn(duration: 0.26)) {
             completedSetup = true
+        }
+        withAnimation(.timingCurve(0.25, 0.9, 0.2, 1, duration: 0.58).delay(0.30)) {
+            reveal = 1
+        }
+        Task { @MainActor in
+            try? await Task.sleep(nanoseconds: 900_000_000)
+            UIImpactFeedbackGenerator(style: .light).impactOccurred()
         }
         startTourNavigation()
     }
@@ -310,5 +329,23 @@ struct ContentView: View {
         history.clear()
         calculator.reset()
         selection = .home
+        reveal = 0
+        withAnimation(.easeInOut(duration: 0.32)) {
+            completedSetup = false
+        }
+    }
+}
+
+/// Paints the app downward from the top edge so it looks assembled rather than faded in.
+private struct AssemblyReveal: ViewModifier {
+    var progress: CGFloat
+
+    func body(content: Content) -> some View {
+        content
+            .offset(y: (1 - progress) * 14)
+            .mask(alignment: .top) {
+                Rectangle()
+                    .scaleEffect(y: max(progress, 0.0001), anchor: .top)
+            }
     }
 }
