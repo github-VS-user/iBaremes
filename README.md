@@ -53,6 +53,24 @@ Les trois fichiers à connaître :
 
 Le plus simple est de travailler sur une branche, puis de proposer le changement.
 
+### Méthode 1 : Directement dans Xcode (avec la souris)
+
+1. **Récupérer les dernières nouveautés :** Dans la barre de menu tout en haut de l'écran, cliquer sur **Integrate > Pull...** puis valider.
+2. **Créer sa branche :**
+   - Ouvrir le panneau de gauche en cliquant sur l'icône **Source Control** (le petit arbre avec des branches, ou raccourci `Cmd + 2`).
+   - Cliquer sur l'onglet **Repositories** en haut de ce panneau.
+   - Dérouler `iBaremes` > **Branches**, faire un clic droit sur `main` et choisir **New Branch from "main"...**.
+   - Donner un nom court (ex: `ajout-bareme`) et cliquer sur **Create**.
+3. **Faire ses modifications** dans le code et tester que l'app tourne bien.
+4. **Sauvegarder (Commit) :**
+   - Cliquer en haut sur **Integrate > Commit...**.
+   - Cocher les fichiers modifiés à gauche, écrire un court message en bas décrivant le changement (ex: *"Correction calcul objectif"*), puis cliquer sur **Commit**.
+5. **Envoyer sur GitHub (Push) :**
+   - Cliquer en haut sur **Integrate > Push...** et valider.
+6. **Proposer la fusion :** Aller sur la page GitHub du projet dans ton navigateur, cliquer sur le bouton vert **Compare & pull request**, puis **Create pull request**. On la relit ensemble et on la fusionne.
+
+### Méthode 2 : Directement dans Terminal (ou via une IA):
+
 ```
 git checkout -b ma-modification
 # on modifie les fichiers
@@ -62,8 +80,6 @@ git push origin ma-modification
 ```
 
 Ensuite, sur GitHub, une Pull Request apparaît. On la relit ensemble et on la fusionne.
-
-Si tu veux pousser directement sur `main`, demande à être ajouté comme collaborateur.
 
 ## Quelques règles
 
