@@ -1,12 +1,13 @@
 import SwiftUI
 
 enum AppSection: String, CaseIterable, Identifiable, Hashable {
-    case home, average, target, scan, teacher, history, settings
+    case home, bareme, average, target, scan, teacher, history, settings
     var id: Self { self }
 
     var title: String {
         switch self {
         case .home: return "Home"
+        case .bareme: return "Grade table"
         case .average: return "Average"
         case .target: return "Target"
         case .scan: return "Scan"
@@ -23,6 +24,7 @@ enum AppSection: String, CaseIterable, Identifiable, Hashable {
     var systemImage: String {
         switch self {
         case .home: return "house"
+        case .bareme: return "tablecells"
         case .average: return "equal"
         case .target: return "target"
         case .scan: return "doc.viewfinder"
@@ -33,14 +35,14 @@ enum AppSection: String, CaseIterable, Identifiable, Hashable {
     }
 
     static func visible(for role: AppRole) -> [AppSection] {
-        var sections: [AppSection] = [.home, .average, .target, .scan]
+        var sections: [AppSection] = [.home, .bareme, .average, .target, .scan]
         if role == .teacher { sections.append(.teacher) }
         sections.append(contentsOf: [.history, .settings])
         return sections
     }
 
     static func tabs(for role: AppRole) -> [AppSection] {
-        [.home, .average, .target, .history, .settings]
+        [.home, .bareme, .average, .target, .settings]
     }
 }
 
@@ -223,6 +225,8 @@ struct ContentView: View {
         switch section {
         case .home:
             HomeView(settings: settings, calculator: calculator, onNavigate: navigate)
+        case .bareme:
+            GradeTableView(settings: settings)
         case .average:
             AverageCalculatorView(
                 model: calculator,

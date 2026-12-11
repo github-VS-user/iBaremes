@@ -118,6 +118,7 @@ struct HomeView: View {
 
     private var tools: [(title: String, detail: String, symbol: String, section: AppSection)] {
         var items: [(String, String, String, AppSection)] = [
+            (settings.t("Grade table"), settings.t("Full table for a test"), "tablecells", .bareme),
             (settings.t("New average"), settings.t("Grades and coefficients"), "plus.forwardslash.minus", .average),
             (settings.t("What grade do I need?"), settings.t("Target and upcoming work"), "target", .target),
             (settings.t("Scan grades"), settings.t("Read a photo on this device"), "doc.viewfinder", .scan)
