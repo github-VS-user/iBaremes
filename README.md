@@ -1,5 +1,7 @@
 # iBaremes
 
+If you want to edit this project with AI, follow the instructions in [AI_README.md](AI_README.md).
+
 Calcul de moyenne, objectif de note et barèmes suisses, pour iPhone et iPad.
 
 Tout se passe sur l'appareil : pas de compte, pas de serveur, pas de publicité.
