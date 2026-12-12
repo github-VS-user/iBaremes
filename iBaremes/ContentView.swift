@@ -58,15 +58,17 @@ struct ContentView: View {
     @State private var startupProblem: String?
     @AppStorage("iBaremes.completedSetup") private var completedSetup = false
     @State private var reveal: CGFloat = 1
-    @Environment(\.horizontalSizeClass) private var horizontalSizeClass
+    /// Sidebar on a big canvas, tabs on a phone or a narrow window. Width alone is
+    /// not enough: a phone in landscape is wide but far too short for a sidebar.
+    @State private var isWide = UIDevice.current.userInterfaceIdiom == .pad
 
     var body: some View {
         ZStack {
             Group {
-                if horizontalSizeClass == .compact {
-                    tabLayout
-                } else {
+                if isWide {
                     splitLayout
+                } else {
+                    tabLayout
                 }
             }
             .modifier(AssemblyReveal(progress: completedSetup ? reveal : 0))
@@ -96,7 +98,12 @@ struct ContentView: View {
         }
         .preferredColorScheme(settings.values.theme.colorScheme)
         .environment(\.locale, settings.locale)
-        .environment(\.isWideLayout, horizontalSizeClass == .regular)
+        .environment(\.isWideLayout, isWide)
+        .onGeometryChange(for: Bool.self) { proxy in
+            proxy.size.width >= 700 && proxy.size.height >= 560
+        } action: { wide in
+            if wide != isWide { isWide = wide }
+        }
         .tint(Brand.accent)
         .onAppear(perform: handleLaunch)
         .alert(settings.t("History problem"), isPresented: Binding(
@@ -265,7 +272,7 @@ struct ContentView: View {
     }
 
     private func navigate(to section: AppSection) {
-        if horizontalSizeClass == .compact, section == .scan || section == .teacher {
+        if !isWide, section == .scan || section == .teacher {
             sheetSection = section
         } else {
             selection = section

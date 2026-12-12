@@ -4,6 +4,18 @@ Ce fichier garde la trace de ce qui a été ajouté à l'app. La dernière versi
 
 ## 12 décembre 2026
 
+**Icône sombre et teintée**
+
+L'icône existe maintenant en trois versions : normale, sombre et teintée. iOS choisit celle qui correspond au réglage de l'écran d'accueil.
+
+**Mise en page selon la taille de l'écran**
+
+La barre latérale apparaît sur un grand écran, les onglets restent sur téléphone. C'est la taille de la fenêtre qui décide, pas le type d'appareil, donc l'app reste lisible sur un écran large et court comme un iPhone en paysage.
+
+**Paysage sur iPhone**
+
+L'app accepte le paysage sur iPhone, en plus du portrait. Utile sur les appareils qui se plient.
+
 **Icône et écran de lancement**
 
 L'icône de l'app est le logo, aux bonnes dimensions et au bon format. L'écran qui s'affiche avant l'app montre maintenant le logo sur le fond de l'app, en clair comme en sombre, au lieu d'un écran blanc. La couleur d'accent de l'app correspond au bleu du logo.
