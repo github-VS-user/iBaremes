@@ -8,10 +8,13 @@ Tout se passe sur l'appareil : pas de compte, pas de serveur, pas de publicité.
 
 ![Aperçu](docs/apercu.png)
 
+Ce qui a changé au fil des versions : [updates.md](updates.md).
+
 ## Ce que fait l'app
 
 - **Moyenne pondérée** : on entre les notes et les coefficients, la moyenne se refait à chaque frappe.
 - **Objectif** : on dit la moyenne visée, l'app calcule la note qu'il faut sur les évaluations qui arrivent, et la meilleure moyenne possible.
+- **Barème** : on entre le total de points d'une épreuve, la table complète s'affiche (points, note, pourcentage), en points entiers ou en demi-points.
 - **Barèmes suisses** : fédéral (×5 + 1), Genève (×4,5 + 1,5), seuil de réussite, intervalles réguliers, trois repères 6-4-1, selon les fautes. Plus la France sur 20, les lettres A-F et une échelle libre.
 - **Import par photo** : les notes sont lues sur l'appareil, affichées pour vérification, puis ajoutées au calcul.
 - **Historique local** : on garde une moyenne ou un plan d'objectif, on le renomme, on le rouvre.
