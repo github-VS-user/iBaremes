@@ -4,6 +4,10 @@ Ce fichier garde la trace de ce qui a été ajouté à l'app. La dernière versi
 
 ## 12 décembre 2026
 
+**Icône et écran de lancement**
+
+L'icône de l'app est le logo, aux bonnes dimensions et au bon format. L'écran qui s'affiche avant l'app montre maintenant le logo sur le fond de l'app, en clair comme en sombre, au lieu d'un écran blanc. La couleur d'accent de l'app correspond au bleu du logo.
+
 **Barre latérale sur iPad**
 
 Elle a été refaite. Le logo et le mode en cours sont en haut, les écrans sont rangés par groupes (Accueil et Barème, puis Calculer, Classe, Bibliothèque). L'écran ouvert est rempli en bleu. En bas, séparés par un trait, se trouvent "Donner mon avis" et "Réglages". La Bibliothèque affiche le nombre de calculs enregistrés.
