@@ -69,15 +69,9 @@ struct TeacherToolsView: View {
     var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 22) {
-                VStack(alignment: .leading, spacing: 6) {
-                    Text(settings.t("Class tools"))
-                        .font(.system(.largeTitle, weight: .bold))
-                        .tracking(-0.6)
-                        .foregroundStyle(Brand.ink)
-                    Text(settings.t("Weighting, scenarios and period averages. No student records."))
-                        .font(.subheadline)
-                        .foregroundStyle(Brand.secondaryInk)
-                }
+                Text(settings.t("Weighting, scenarios and period averages. No student records."))
+                    .font(.subheadline)
+                    .foregroundStyle(Brand.secondaryInk)
 
                 Picker("Tool", selection: $mode) {
                     ForEach(Mode.allCases) { Text(settings.t($0.title)).tag($0) }
@@ -90,7 +84,7 @@ struct TeacherToolsView: View {
                 case .periods: periodsSection
                 }
             }
-            .frame(maxWidth: 1000)
+            .frame(maxWidth: 760)
             .frame(maxWidth: .infinity)
             .padding(.horizontal, 20)
             .padding(.top, 8)
@@ -106,132 +100,183 @@ struct TeacherToolsView: View {
     // MARK: Class average
 
     private var classAverageSection: some View {
-        VStack(alignment: .leading, spacing: 14) {
+        VStack(alignment: .leading, spacing: 16) {
             Text(settings.t("Enter each group average and the number of students."))
                 .font(.subheadline)
                 .foregroundStyle(Brand.secondaryInk)
 
             VStack(spacing: 0) {
-                ForEach($rows) { $row in
-                    classRow(row: $row)
-                    if row.id != rows.last?.id {
-                        Divider().overlay(Brand.hairline).padding(.leading, 16)
-                    }
+                HStack(spacing: 10) {
+                    Text(settings.t("Group name")).frame(maxWidth: .infinity, alignment: .leading)
+                    Text(settings.t("Average")).frame(width: 78)
+                    Text(settings.t("Students")).frame(width: 66)
+                    Text("").frame(width: 22)
                 }
+                .font(.system(size: 12, weight: .medium))
+                .foregroundStyle(Brand.muted)
+                .padding(.horizontal, 16)
+                .padding(.vertical, 10)
+
+                Divider().overlay(Brand.hairline)
+
+                ForEach($rows) { $row in
+                    groupRow($row)
+                    Divider().overlay(Brand.hairline).padding(.leading, 16)
+                }
+
+                Button {
+                    rows.append(ClassRow(label: ""))
+                } label: {
+                    HStack(spacing: 7) {
+                        Image(systemName: "plus").font(.system(size: 12, weight: .semibold))
+                        Text(settings.t("Add group"))
+                        Spacer()
+                    }
+                    .font(.system(size: 15, weight: .medium))
+                    .foregroundStyle(Brand.accent)
+                    .padding(.horizontal, 16)
+                    .frame(height: 46)
+                    .contentShape(Rectangle())
+                }
+                .buttonStyle(.plain)
             }
-            .background(Brand.surface, in: RoundedRectangle(cornerRadius: 22, style: .continuous))
+            .background(Brand.surface, in: RoundedRectangle(cornerRadius: 18, style: .continuous))
             .overlay(
-                RoundedRectangle(cornerRadius: 22, style: .continuous)
+                RoundedRectangle(cornerRadius: 18, style: .continuous)
                     .strokeBorder(Brand.hairline, lineWidth: 1)
             )
-            .shadow(color: .black.opacity(0.05), radius: 18, x: 0, y: 8)
 
-            Button { rows.append(ClassRow(label: "")) } label: {
-                Label(settings.t("Add group"), systemImage: "plus")
+            if !issues.isEmpty {
+                VStack(alignment: .leading, spacing: 3) {
+                    ForEach(issues, id: \.self) { issue in
+                        Text(issue)
+                            .font(.footnote)
+                            .foregroundStyle(Brand.danger)
+                            .fixedSize(horizontal: false, vertical: true)
+                    }
+                }
             }
-            .buttonStyle(QuietButtonStyle())
 
             if let average = classAverage {
-                ResultPanel(
-                    title: settings.t("Class average"),
-                    value: settings.formatted(average),
-                    detail: settings.t("%d students in %d groups", Int(studentCount), validRows.count)
-                )
-
-                if !chartItems.isEmpty {
-                    VStack(alignment: .leading, spacing: 10) {
-                        Text(settings.t("Average by group"))
-                            .font(.system(.subheadline, weight: .semibold))
-                            .foregroundStyle(Brand.ink)
-                        Chart(chartItems) { item in
-                            BarMark(
-                                x: .value("Group", item.label),
-                                y: .value(settings.t("Average"), item.average)
-                            )
-                            .foregroundStyle(Brand.blue)
-                            .cornerRadius(6)
-                        }
-                        .chartYScale(domain: preferences.minimum...preferences.maximum)
-                        .chartXAxis {
-                            AxisMarks { _ in
-                                AxisValueLabel().font(.caption2).foregroundStyle(Brand.secondaryInk)
-                            }
-                        }
-                        .chartYAxis {
-                            AxisMarks(position: .leading) { _ in
-                                AxisGridLine().foregroundStyle(Brand.hairline)
-                                AxisValueLabel().font(.caption2).foregroundStyle(Brand.secondaryInk)
-                            }
-                        }
-                        .frame(height: 190)
-                    }
-                    .card()
-                }
+                classSummary(average)
+                if !chartItems.isEmpty { chartCard }
             }
         }
     }
 
-    private func classRow(row: Binding<ClassRow>) -> some View {
-        VStack(alignment: .leading, spacing: 10) {
-            HStack {
-                TextField(settings.t("Group name"), text: row.label)
-                    .font(.system(.body, weight: .semibold))
-                    .field()
-                    .accessibilityLabel(settings.t("Group name"))
-                Button(role: .destructive) {
-                    rows.removeAll { $0.id == row.wrappedValue.id }
-                } label: {
-                    Image(systemName: "trash")
-                        .font(.system(size: 15, weight: .medium))
-                        .foregroundStyle(Brand.secondaryInk)
-                }
-                .buttonStyle(.plain)
-                .accessibilityLabel(settings.t("Remove group"))
-                .disabled(rows.count == 1)
-                .opacity(rows.count == 1 ? 0.35 : 1)
-            }
+    private func groupRow(_ row: Binding<ClassRow>) -> some View {
+        HStack(spacing: 10) {
+            TextField(settings.t("Group name"), text: row.label)
+                .font(.system(size: 15, weight: .medium))
+                .frame(maxWidth: .infinity)
+                .accessibilityLabel(settings.t("Group name"))
 
-            HStack(alignment: .bottom, spacing: 12) {
-                VStack(alignment: .leading, spacing: 6) {
-                    FieldLabel(text: settings.t("Group average"))
-                    TextField("0.0", text: row.grade)
-                        .font(.system(.body, weight: .semibold))
-                        .keyboardType(.decimalPad)
-                        .field()
-                        .accessibilityLabel(settings.t("Group average"))
-                }
-                VStack(alignment: .leading, spacing: 6) {
-                    FieldLabel(text: settings.t("Students"))
-                    TextField("0", text: row.count)
-                        .font(.system(.body, weight: .semibold))
-                        .multilineTextAlignment(.center)
-                        .keyboardType(.numberPad)
-                        .field()
-                        .frame(width: 96)
-                        .accessibilityLabel(settings.t("Students"))
-                }
-            }
+            TextField("—", text: row.grade)
+                .font(.system(size: 15, weight: .medium))
+                .multilineTextAlignment(.center)
+                .keyboardType(.decimalPad)
+                .frame(width: 78)
+                .field()
+                .accessibilityLabel(settings.t("Group average"))
 
-            if !row.wrappedValue.grade.isEmpty {
-                if let grade = settings.gradeValue(row.wrappedValue.grade) {
+            TextField("—", text: row.count)
+                .font(.system(size: 15, weight: .medium))
+                .multilineTextAlignment(.center)
+                .keyboardType(.numberPad)
+                .frame(width: 66)
+                .field()
+                .accessibilityLabel(settings.t("Students"))
+
+            Button {
+                rows.removeAll { $0.id == row.wrappedValue.id }
+            } label: {
+                Image(systemName: "trash")
+                    .font(.system(size: 13, weight: .medium))
+                    .foregroundStyle(Brand.muted)
+            }
+            .buttonStyle(.plain)
+            .frame(width: 22)
+            .disabled(rows.count == 1)
+            .opacity(rows.count == 1 ? 0.3 : 1)
+            .accessibilityLabel(settings.t("Remove group"))
+        }
+        .padding(.horizontal, 16)
+        .frame(height: 56)
+    }
+
+    private var issues: [String] {
+        var found: [String] = []
+        for (index, row) in rows.enumerated() {
+            let name = row.label.trimmingCharacters(in: .whitespacesAndNewlines)
+            let label = name.isEmpty ? settings.t("Group %d", index + 1) : name
+            if !row.grade.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
+                if let grade = settings.gradeValue(row.grade) {
                     if !(preferences.minimum...preferences.maximum).contains(grade) {
-                        Text(settings.t("Average is outside the selected scale."))
-                            .font(.footnote)
-                            .foregroundStyle(Brand.danger)
+                        found.append(settings.t("%@: average outside the scale.", label))
                     }
                 } else {
-                    Text(settings.t("Enter a numeric average."))
-                        .font(.footnote)
-                        .foregroundStyle(Brand.danger)
+                    found.append(settings.t("%@: enter a number.", label))
                 }
             }
-            if !row.wrappedValue.count.isEmpty && (GradeInput.number(row.wrappedValue.count) ?? 0) <= 0 {
-                Text(settings.t("Student count must be greater than 0."))
-                    .font(.footnote)
-                    .foregroundStyle(Brand.danger)
+            if !row.count.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty,
+               (GradeInput.number(row.count) ?? 0) <= 0 {
+                found.append(settings.t("%@: students must be above 0.", label))
             }
         }
-        .padding(16)
+        return found
+    }
+
+    private func classSummary(_ average: Double) -> some View {
+        VStack(alignment: .leading, spacing: 6) {
+            Text(settings.t("Class average"))
+                .font(.system(size: 13, weight: .medium))
+                .foregroundStyle(Brand.secondaryInk)
+            HStack(alignment: .firstTextBaseline, spacing: 6) {
+                Text(settings.formatted(average))
+                    .font(.system(size: 40, weight: .semibold))
+                    .tracking(-1.2)
+                    .monospacedDigit()
+                    .foregroundStyle(Brand.ink)
+                Text("/ \(settings.inputString(preferences.maximum))")
+                    .font(.system(size: 15, weight: .medium))
+                    .foregroundStyle(Brand.secondaryInk)
+            }
+            Text(settings.t("%d students in %d groups", Int(studentCount), validRows.count))
+                .font(.footnote)
+                .foregroundStyle(Brand.secondaryInk)
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .card(padding: 18, radius: 18)
+    }
+
+    private var chartCard: some View {
+        VStack(alignment: .leading, spacing: 12) {
+            Text(settings.t("Average by group"))
+                .font(.system(.subheadline, weight: .semibold))
+                .foregroundStyle(Brand.ink)
+            Chart(chartItems) { item in
+                BarMark(
+                    x: .value("Group", item.label),
+                    y: .value(settings.t("Average"), item.average)
+                )
+                .foregroundStyle(Brand.blue)
+                .cornerRadius(6)
+            }
+            .chartYScale(domain: preferences.minimum...preferences.maximum)
+            .chartXAxis {
+                AxisMarks { _ in
+                    AxisValueLabel().font(.caption2).foregroundStyle(Brand.secondaryInk)
+                }
+            }
+            .chartYAxis {
+                AxisMarks(position: .leading) { _ in
+                    AxisGridLine().foregroundStyle(Brand.hairline)
+                    AxisValueLabel().font(.caption2).foregroundStyle(Brand.secondaryInk)
+                }
+            }
+            .frame(height: 190)
+        }
+        .card(padding: 18, radius: 18)
     }
 
     private var validRows: [(grade: Double, count: Double)] {

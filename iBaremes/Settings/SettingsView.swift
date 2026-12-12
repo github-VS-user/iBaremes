@@ -10,6 +10,7 @@ struct SettingsView: View {
     @State private var problem: String?
     @State private var confirmClearHistory = false
     @State private var confirmReset = false
+    @State private var showFeedback = false
     @State private var samplePoints = "15"
     @State private var sampleTotal = "20"
 
@@ -53,6 +54,9 @@ struct SettingsView: View {
         .confirmationDialog(settings.t("Clear all saved calculations?"), isPresented: $confirmClearHistory, titleVisibility: .visible) {
             Button(settings.t("Clear history"), role: .destructive, action: onClearHistory)
             Button(settings.t("Cancel"), role: .cancel) { }
+        }
+        .sheet(isPresented: $showFeedback) {
+            FeedbackView(settings: settings)
         }
         .confirmationDialog(settings.t("Reset every setting?"), isPresented: $confirmReset, titleVisibility: .visible) {
             Button(settings.t("Reset all settings"), role: .destructive, action: onResetAll)
@@ -261,6 +265,9 @@ struct SettingsView: View {
 
     private var dataSection: some View {
         Section {
+            Button { showFeedback = true } label: {
+                Label(settings.t("Feedback"), systemImage: "bubble.left")
+            }
             Button(role: .destructive) { confirmReset = true } label: {
                 Label(settings.t("Reset all settings"), systemImage: "arrow.counterclockwise")
             }

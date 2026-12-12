@@ -209,10 +209,8 @@ struct ContentView: View {
 
     private var splitLayout: some View {
         NavigationSplitView {
-            List(AppSection.visible(for: settings.values.role), selection: $selection) { section in
-                Label(section.title(settings), systemImage: section.systemImage).tag(section)
-            }
-            .navigationTitle("iBaremes")
+            SidebarView(settings: settings, selection: $selection, historyCount: history.records.count)
+                .toolbar(.hidden, for: .navigationBar)
         } detail: {
             NavigationStack {
                 detail(for: selection ?? .home)
