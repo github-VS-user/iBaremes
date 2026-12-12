@@ -4,6 +4,10 @@ Ce fichier garde la trace de ce qui a été ajouté à l'app. La dernière versi
 
 ## 12 décembre 2026
 
+**Réglé pour l'iPhone Duo**
+
+Sur le Duo ouvert, la barre latérale devient une bande étroite avec des icônes et leur nom, pour laisser la place au contenu. Le Barème profite de l'écran large : le total de points reste à gauche et la table complète s'affiche à droite, toutes les lignes visibles sans faire défiler. Sur iPad et sur iPhone, rien ne change.
+
 **Icône sombre et teintée**
 
 L'icône existe maintenant en trois versions : normale, sombre et teintée. iOS choisit celle qui correspond au réglage de l'écran d'accueil.

@@ -7,10 +7,102 @@ struct SidebarView: View {
     var historyCount: Int
 
     @State private var showFeedback = false
+    @Environment(\.isDuoLayout) private var isDuo
 
     private var current: AppSection { selection ?? .home }
 
     var body: some View {
+        if isDuo {
+            rail
+                .sheet(isPresented: $showFeedback) { FeedbackView(settings: settings) }
+        } else {
+            sidebar
+                .sheet(isPresented: $showFeedback) { FeedbackView(settings: settings) }
+        }
+    }
+
+    /// Narrow icon rail for the Duo's open screen, where height is the scarce axis.
+    private var rail: some View {
+        VStack(spacing: 4) {
+            Image("BrandMark")
+                .resizable()
+                .frame(width: 28, height: 28)
+                .clipShape(RoundedRectangle(cornerRadius: 7, style: .continuous))
+                .padding(.top, 12)
+                .padding(.bottom, 10)
+                .accessibilityHidden(true)
+
+            ForEach(AppSection.visible(for: settings.values.role)) { section in
+                if section == .settings {
+                    Divider().overlay(Brand.hairline).padding(.horizontal, 10).padding(.vertical, 4)
+                    railRow(section)
+                } else {
+                    railRow(section, badge: section == .history ? historyCount : 0)
+                }
+            }
+
+            Spacer(minLength: 6)
+
+            Button {
+                showFeedback = true
+            } label: {
+                railLabel(systemImage: "bubble.left", text: settings.t("Feedback"), selected: false, badge: 0)
+            }
+            .buttonStyle(.plain)
+            .padding(.bottom, 10)
+        }
+        .padding(.horizontal, 8)
+        .frame(maxHeight: .infinity, alignment: .top)
+        .background(Brand.surface)
+    }
+
+    private func railRow(_ section: AppSection, badge: Int = 0) -> some View {
+        Button {
+            selection = section
+        } label: {
+            railLabel(
+                systemImage: section.systemImage,
+                text: section.title(settings),
+                selected: current == section,
+                badge: badge
+            )
+        }
+        .buttonStyle(.plain)
+    }
+
+    private func railLabel(systemImage: String, text: String, selected: Bool, badge: Int) -> some View {
+        VStack(spacing: 3) {
+            ZStack(alignment: .topTrailing) {
+                Image(systemName: systemImage)
+                    .font(.system(size: 16, weight: .medium))
+                    .frame(width: 22, height: 20)
+                if badge > 0 {
+                    Text("\(badge)")
+                        .font(.system(size: 9, weight: .semibold))
+                        .foregroundStyle(.white)
+                        .padding(.horizontal, 3)
+                        .padding(.vertical, 1)
+                        .background(Brand.accent, in: Capsule())
+                        .offset(x: 7, y: -4)
+                }
+            }
+            Text(text)
+                .font(.system(size: 10, weight: selected ? .semibold : .regular))
+                .lineLimit(1)
+                .minimumScaleFactor(0.8)
+                .frame(maxWidth: .infinity)
+        }
+        .foregroundStyle(selected ? .white : Brand.secondaryInk)
+        .frame(maxWidth: .infinity)
+        .frame(height: 44)
+        .background(
+            RoundedRectangle(cornerRadius: 10, style: .continuous)
+                .fill(selected ? Brand.blue : Color.clear)
+        )
+        .contentShape(RoundedRectangle(cornerRadius: 10, style: .continuous))
+    }
+
+    private var sidebar: some View {
         VStack(alignment: .leading, spacing: 0) {
             header
             ScrollView {
@@ -38,9 +130,6 @@ struct SidebarView: View {
         }
         .frame(maxHeight: .infinity, alignment: .top)
         .background(Brand.surface)
-        .sheet(isPresented: $showFeedback) {
-            FeedbackView(settings: settings)
-        }
     }
 
     private var header: some View {

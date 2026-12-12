@@ -360,9 +360,20 @@ private struct WideLayoutKey: EnvironmentKey {
     static let defaultValue = false
 }
 
+private struct DuoLayoutKey: EnvironmentKey {
+    static let defaultValue = false
+}
+
 extension EnvironmentValues {
     var isWideLayout: Bool {
         get { self[WideLayoutKey.self] }
         set { self[WideLayoutKey.self] = newValue }
+    }
+
+    /// A wide but short canvas: the iPhone Duo with its inner screen open, which
+    /// is regular width and compact height. iPad and iPhone never report both.
+    var isDuoLayout: Bool {
+        get { self[DuoLayoutKey.self] }
+        set { self[DuoLayoutKey.self] = newValue }
     }
 }

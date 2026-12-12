@@ -9,6 +9,7 @@ struct GradeTableView: View {
     @State private var halfPoints = false
     @State private var copied = false
     @Environment(\.isWideLayout) private var isWide
+    @Environment(\.isDuoLayout) private var isDuo
 
     private var preferences: AppPreferences { settings.values }
     private var method: GradingMethod { preferences.method }
@@ -20,23 +21,48 @@ struct GradeTableView: View {
 
     var body: some View {
         ScrollView {
-            VStack(alignment: .leading, spacing: 18) {
-                entryCard
-                if !method.convertsScores {
-                    message(settings.t("The letters and custom scales have no points table. Pick another scale above."))
-                } else if rows.isEmpty {
-                    message(settings.t("Type a number to see the whole table."))
+            Group {
+                if isDuo {
+                    HStack(alignment: .top, spacing: 18) {
+                        VStack(alignment: .leading, spacing: 12) {
+                            entryCard
+                            if !method.convertsScores {
+                                message(settings.t("The letters and custom scales have no points table. Pick another scale above."))
+                            } else if rows.isEmpty {
+                                message(settings.t("Type a number to see the whole table."))
+                            } else {
+                                thresholdLine
+                            }
+                        }
+                        .frame(width: 330)
+
+                        if method.convertsScores && !rows.isEmpty {
+                            table(rows: rows)
+                                .frame(maxWidth: .infinity, alignment: .leading)
+
+                        }
+                    }
                 } else {
-                    thresholdLine
-                    table(rows: rows)
+                    VStack(alignment: .leading, spacing: 18) {
+                        entryCard
+                        if !method.convertsScores {
+                            message(settings.t("The letters and custom scales have no points table. Pick another scale above."))
+                        } else if rows.isEmpty {
+                            message(settings.t("Type a number to see the whole table."))
+                        } else {
+                            thresholdLine
+                            table(rows: rows)
+                        }
+                        PrivacyFootnote(text: settings.t("Everything is calculated and stored on this device."))
+                    }
                 }
-                PrivacyFootnote(text: settings.t("Everything is calculated and stored on this device."))
             }
-            .frame(maxWidth: 760)
+            .frame(maxWidth: isDuo ? .infinity : 760)
+
             .frame(maxWidth: .infinity)
-            .padding(.horizontal, 24)
-            .padding(.top, 12)
-            .padding(.bottom, 96)
+            .padding(.horizontal, isDuo ? 16 : 24)
+            .padding(.top, isDuo ? 6 : 12)
+            .padding(.bottom, isDuo ? 16 : 96)
         }
         .scrollIndicators(.hidden)
         .scrollDismissesKeyboard(.interactively)
@@ -134,11 +160,11 @@ struct GradeTableView: View {
 
     // MARK: Table
 
-    private var rowHeight: CGFloat { isWide ? 50 : 33 }
+    private var rowHeight: CGFloat { isDuo ? 25 : (isWide ? 50 : 33) }
 
     private var thresholdLine: some View {
         Text(thresholdSentence)
-            .font(.system(size: isWide ? 17 : 14, weight: .semibold))
+            .font(.system(size: isDuo ? 12.5 : (isWide ? 17 : 14), weight: .semibold))
             .foregroundStyle(Brand.ink)
             .fixedSize(horizontal: false, vertical: true)
             .padding(.top, 2)
@@ -178,7 +204,7 @@ struct GradeTableView: View {
             Text(settings.t("Grade")).frame(maxWidth: .infinity)
             Text(settings.t("Percent")).frame(maxWidth: .infinity)
         }
-        .font(.system(size: isWide ? 15 : 11.5, weight: .semibold))
+        .font(.system(size: isDuo ? 10.5 : (isWide ? 15 : 11.5), weight: .semibold))
         .lineLimit(1)
         .minimumScaleFactor(0.6)
         .foregroundStyle(.white)
@@ -189,20 +215,20 @@ struct GradeTableView: View {
     private func dataRow(_ row: Row, striped: Bool) -> some View {
         HStack(spacing: 0) {
             Text(settings.compact(row.points))
-                .font(.system(size: isWide ? 17 : 13, weight: .semibold))
+                .font(.system(size: isDuo ? 12 : (isWide ? 17 : 13), weight: .semibold))
                 .foregroundStyle(Brand.ink)
                 .frame(maxWidth: .infinity)
-            HStack(spacing: isWide ? 8 : 4) {
+            HStack(spacing: isDuo ? 3 : (isWide ? 8 : 4)) {
                 gradeMark(row.grade)
-                    .font(.system(size: isWide ? 21 : 14.5, weight: .semibold))
+                    .font(.system(size: isDuo ? 14 : (isWide ? 21 : 14.5), weight: .semibold))
                     .foregroundStyle(Brand.ink)
                 Text("(\(exactText(row.exact)))")
-                    .font(.system(size: isWide ? 14 : 10.5))
+                    .font(.system(size: isDuo ? 9.5 : (isWide ? 14 : 10.5)))
                     .foregroundStyle(Brand.muted)
             }
             .frame(maxWidth: .infinity)
             Text("\(row.percent)%")
-                .font(.system(size: isWide ? 16 : 12.5, weight: .medium))
+                .font(.system(size: isDuo ? 11 : (isWide ? 16 : 12.5), weight: .medium))
                 .foregroundStyle(Brand.ink)
                 .frame(maxWidth: .infinity)
         }

@@ -61,6 +61,9 @@ struct ContentView: View {
     /// Sidebar on a big canvas, tabs on a phone or a narrow window. Width alone is
     /// not enough: a phone in landscape is wide but far too short for a sidebar.
     @State private var isWide = UIDevice.current.userInterfaceIdiom == .pad
+    /// Duo open: a phone on a wide, short canvas. iPad is wide and tall, a phone
+    /// in landscape is too short to count as wide at all.
+    @State private var isDuo = false
 
     var body: some View {
         ZStack {
@@ -99,10 +102,12 @@ struct ContentView: View {
         .preferredColorScheme(settings.values.theme.colorScheme)
         .environment(\.locale, settings.locale)
         .environment(\.isWideLayout, isWide)
-        .onGeometryChange(for: Bool.self) { proxy in
-            proxy.size.width >= 700 && proxy.size.height >= 560
-        } action: { wide in
+        .environment(\.isDuoLayout, isDuo)
+        .onGeometryChange(for: CGSize.self) { $0.size } action: { size in
+            let wide = size.width >= 700 && size.height >= 560
             if wide != isWide { isWide = wide }
+            let duo = UIDevice.current.userInterfaceIdiom == .phone && wide && size.width > size.height
+            if duo != isDuo { isDuo = duo }
         }
         .tint(Brand.accent)
         .onAppear(perform: handleLaunch)
@@ -216,8 +221,15 @@ struct ContentView: View {
 
     private var splitLayout: some View {
         NavigationSplitView {
-            SidebarView(settings: settings, selection: $selection, historyCount: history.records.count)
-                .toolbar(.hidden, for: .navigationBar)
+            Group {
+                if isDuo {
+                    SidebarView(settings: settings, selection: $selection, historyCount: history.records.count)
+                        .navigationSplitViewColumnWidth(min: 88, ideal: 96, max: 108)
+                } else {
+                    SidebarView(settings: settings, selection: $selection, historyCount: history.records.count)
+                }
+            }
+            .toolbar(.hidden, for: .navigationBar)
         } detail: {
             NavigationStack {
                 detail(for: selection ?? .home)
